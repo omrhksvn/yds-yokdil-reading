@@ -1,4 +1,4 @@
-const CACHE_NAME = "yds-yokdil-pwa-v8";
+const CACHE_NAME = "readindex-pwa-v1";
 const ASSETS = [
   "./",
   "./index.html",

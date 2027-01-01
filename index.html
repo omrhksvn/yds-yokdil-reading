@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#1e3a5f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="YDS Okuma">
+<meta name="apple-mobile-web-app-title" content="readindex">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>YDS & YÖKDİL Günlük Okuma ve Kelime Arayüzü</title>
+<title>readindex — YDS & YÖKDİL Okuma ve Kelime Arayüzü</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -261,6 +261,44 @@
     background: transparent;
     cursor: pointer;
     padding: 0;
+  }
+  .lookup-bar {
+    display: none;
+    position: fixed;
+    z-index: 9998;
+    background: #0f172a;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 9px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+    gap: 6px;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+  .lookup-bar button {
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .lookup-bar .btn-inspect {
+    background: #1e293b;
+    color: #5eead4;
+    border: 1px solid rgba(94,234,212,0.35);
+  }
+  .lookup-bar .btn-mark-table {
+    background: var(--accent);
+    color: #fff;
+  }
+  .reading-word {
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.12s ease;
+  }
+  .reading-word:hover {
+    background: rgba(15, 118, 110, 0.12);
   }
   .selection-bar {
     display: none;
@@ -551,7 +589,8 @@
 </div>
 
 <div class="selection-bar" id="selectionBar">
-  <button type="button" id="btnMarkSelection" onclick="markSelectedText()">Seçili Kelimeyi İşaretle</button>
+  <button type="button" class="btn-inspect" onclick="inspectSelectedText()">Anlam &amp; Ses</button>
+  <button type="button" class="btn-mark-table" id="btnMarkSelection" onclick="markSelectedText()">Tabloya İşaretle</button>
 </div>
 
 <div class="word-tooltip" id="wordTooltip">
@@ -566,6 +605,9 @@
   <div class="tt-row" id="ttSyn"></div>
   <div class="tt-row" id="ttAnt"></div>
   <div class="tt-row" id="ttNear"></div>
+  <div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end;">
+    <button type="button" id="ttAddToTableBtn" class="tt-audio-btn" onclick="addCurrentLookupToTable()" style="display:none;">+ Tabloya Ekle</button>
+  </div>
 </div>
 
 <script>
@@ -585,9 +627,9 @@ const DEFAULT_DAYS = [
   }
 ];
 
-const STORAGE_KEY = "yds_yokdil_reader_v7";
-const COLOR_KEY = "yds_yokdil_accent_color_v1";
-const VOICE_KEY = "yds_yokdil_voice_lang_v1";
+const STORAGE_KEY = "readindex_reader_v1";
+const COLOR_KEY = "readindex_accent_color_v1";
+const VOICE_KEY = "readindex_voice_lang_v1";
 let currentTooltipWord = "";
 let preferredVoiceLang = localStorage.getItem(VOICE_KEY) || "en-US";
 
@@ -708,7 +750,7 @@ function exportBackupJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "yds_yokdil_calisma_yedegi.json";
+  a.download = "readindex_calisma_yedegi.json";
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -774,6 +816,27 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function renderTokensWithLookup(segment, paraIdx, baseOffset, words) {
+  const tokenRegex = /([A-Za-z][A-Za-z'-]*)/g;
+  let out = "";
+  let last = 0;
+  let match;
+  while ((match = tokenRegex.exec(segment)) !== null) {
+    out += escapeHtml(segment.slice(last, match.index));
+    const wordStr = match[0];
+    const absStart = baseOffset + match.index;
+    const absEnd = absStart + wordStr.length;
+    const matchedWi = words.findIndex(w => w && w.word && w.word.toLowerCase() === wordStr.toLowerCase());
+    const clickAttr = matchedWi >= 0
+      ? `onclick="showTooltip(event, ${matchedWi})"`
+      : `onclick="lookupWordInstant(event, '${escapeHtml(wordStr).replace(/'/g, "\'")}', ${paraIdx}, ${absStart}, ${absEnd})"`;
+    out += `<span class="reading-word" ${clickAttr}>${escapeHtml(wordStr)}</span>`;
+    last = match.index + wordStr.length;
+  }
+  out += escapeHtml(segment.slice(last));
+  return out;
+}
+
 function renderParagraphWithUserMarks(paraIdx, text, words) {
   const marks = [];
   words.forEach((w, wi) => {
@@ -785,19 +848,21 @@ function renderParagraphWithUserMarks(paraIdx, text, words) {
       }
     }
   });
-  if (marks.length === 0) return escapeHtml(text);
+  if (marks.length === 0) {
+    return renderTokensWithLookup(text, paraIdx, 0, words);
+  }
 
   marks.sort((a, b) => a.start - b.start);
   let out = "";
   let cursor = 0;
   for (const m of marks) {
     if (m.start < cursor) continue;
-    out += escapeHtml(text.slice(cursor, m.start));
+    out += renderTokensWithLookup(text.slice(cursor, m.start), paraIdx, cursor, words);
     const slice = text.slice(m.start, m.end);
     out += `<span class="vocab-mark" onclick="showTooltip(event, ${m.wi})">${escapeHtml(slice)}</span>`;
     cursor = m.end;
   }
-  out += escapeHtml(text.slice(cursor));
+  out += renderTokensWithLookup(text.slice(cursor), paraIdx, cursor, words);
   return out;
 }
 function renderWorkspace() {
@@ -893,23 +958,255 @@ document.addEventListener("selectionchange", () => {
   }
 });
 
-function markSelectedText() {
+let currentLookupDraft = null;
+const dictionaryCache = new Map();
+
+const BUILTIN_TR_HINTS = {
+  about: "hakkında, yaklaşık",
+  fiction: "kurgu, roman",
+  certainly: "kesinlikle, elbet",
+  mitigate: "hafifletmek, azaltmak",
+  uncover: "ortaya çıkarmak",
+  selectively: "seçici olarak",
+  disable: "devre dışı bırakmak",
+  substantial: "önemli, kayda değer",
+  yield: "verim, ürün, sağlamak"
+};
+
+const EXTRA_TR_HINTS = {
+  certainly: "kesinlikle, elbet",
+  wilderness: "vahşi doğa, ıssız bölge",
+  uncertainly: "belirsiz bir şekilde",
+  definitely: "kesinlikle, muhakkak",
+  predicting: "tahmin etme, öngörme",
+  believers: "inananlar, savunucular",
+  invest: "yatırım yapmak",
+  technology: "teknoloji",
+  humanity: "insanlık",
+  fantasy: "fantezi, hayal",
+  utopia: "ütopya"
+};
+
+async function fetchTurkishTranslation(word) {
+  const clean = String(word || "").trim();
+  const key = clean.toLowerCase();
+  if (BUILTIN_TR_HINTS[key]) return BUILTIN_TR_HINTS[key];
+  if (EXTRA_TR_HINTS[key]) return EXTRA_TR_HINTS[key];
+
+  // 1) MyMemory open translation API (en -> tr)
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(clean) + "&langpair=en|tr";
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const json = await res.json();
+      const tr = (json?.responseData?.translatedText || "").trim();
+      if (tr && tr.toLowerCase() !== key && !/mymemory/i.test(tr)) {
+        return tr;
+      }
+    }
+  } catch (e) {}
+
+  // 2) LibreTranslate / Lingva fallback if needed
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const url = "https://lingva.ml/api/v1/en/tr/" + encodeURIComponent(clean);
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const json = await res.json();
+      const tr = (json?.translation || "").trim();
+      if (tr && tr.toLowerCase() !== key) return tr;
+    }
+  } catch (e) {}
+
+  return "";
+}
+
+async function fetchDatamuseRel(word, relType) {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const url = `https://api.datamuse.com/words?${relType}=` + encodeURIComponent(word) + "&max=5";
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const arr = await res.json();
+    return Array.isArray(arr) ? arr.map(x => x.word).filter(Boolean) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+async function fetchDictionaryEntry(word) {
+  const key = String(word || "").trim().toLowerCase();
+  if (!key) return null;
+  if (dictionaryCache.has(key)) return dictionaryCache.get(key);
+
+  const hintTr = BUILTIN_TR_HINTS[key] || EXTRA_TR_HINTS[key] || "";
+  let pos = "";
+  const syns = new Set();
+  const ants = new Set();
+  const defs = [];
+  let resolvedWord = key;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5500);
+    const res = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(key), { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const first = Array.isArray(data) ? data[0] : null;
+      resolvedWord = first?.word || key;
+      const meanings = Array.isArray(first?.meanings) ? first.meanings : [];
+      for (const m of meanings) {
+        if (!pos && m.partOfSpeech) pos = m.partOfSpeech;
+        (m.synonyms || []).forEach(s => syns.add(s));
+        (m.antonyms || []).forEach(a => ants.add(a));
+        for (const d of (m.definitions || [])) {
+          if (d.definition && defs.length < 2) defs.push(d.definition);
+          (d.synonyms || []).forEach(s => syns.add(s));
+          (d.antonyms || []).forEach(a => ants.add(a));
+        }
+      }
+    }
+  } catch (e) {}
+
+  // Supplement synonyms/antonyms from Datamuse if empty
+  if (syns.size === 0) {
+    const dmSyn = await fetchDatamuseRel(key, "rel_syn");
+    dmSyn.slice(0, 4).forEach(s => syns.add(s));
+  }
+  if (ants.size === 0) {
+    const dmAnt = await fetchDatamuseRel(key, "rel_ant");
+    dmAnt.slice(0, 4).forEach(a => ants.add(a));
+  }
+
+  let tr = hintTr;
+  if (!tr) {
+    tr = await fetchTurkishTranslation(resolvedWord);
+  }
+  if (!tr) {
+    tr = defs[0] ? defs[0].split(";")[0].slice(0, 80) : key;
+  }
+
+  const entry = {
+    word: resolvedWord,
+    pos: pos ? pos.slice(0, 4) + "." : "",
+    syn: Array.from(syns).slice(0, 4).join(", "),
+    ant: Array.from(ants).slice(0, 4).join(", "),
+    near: defs[0] || "",
+    tr
+  };
+
+  dictionaryCache.set(key, entry);
+  return entry;
+}
+
+async function lookupWordInstant(e, word, paraIdx, start, end) {
+  e.stopPropagation();
+  const cleanWord = String(word || "").trim();
+  if (!cleanWord) return;
+
+  currentTooltipWord = cleanWord;
+  currentLookupDraft = { word: cleanWord, paraIdx, start, end, pos: "", syn: "", ant: "", near: "", tr: "" };
+  updateVoiceButtons();
+
+  const tt = document.getElementById("wordTooltip");
+  const addBtn = document.getElementById("ttAddToTableBtn");
+  document.getElementById("ttRole").textContent = "Anlık Kelime İnceleme";
+  document.getElementById("ttWord").textContent = cleanWord;
+  document.getElementById("ttTr").textContent = "TR: yükleniyor...";
+  document.getElementById("ttSyn").innerHTML = "";
+  document.getElementById("ttAnt").innerHTML = "";
+  document.getElementById("ttNear").innerHTML = "";
+  if (addBtn) addBtn.style.display = "inline-flex";
+
+  tt.style.display = "block";
+  const x = Math.min(e.clientX + 12, window.innerWidth - 330);
+  const y = Math.min(e.clientY + 14, window.innerHeight - 190);
+  tt.style.left = Math.max(10, x) + "px";
+  tt.style.top = Math.max(10, y) + "px";
+
+  const info = await fetchDictionaryEntry(cleanWord);
+  if (currentTooltipWord.toLowerCase() !== cleanWord.toLowerCase()) return;
+
+  currentLookupDraft = { ...currentLookupDraft, ...info };
+  document.getElementById("ttWord").textContent = `${info.word} ${info.pos || ""}`.trim();
+  document.getElementById("ttTr").textContent = `TR: ${info.tr || "-"}`;
+  document.getElementById("ttSyn").innerHTML = info.syn ? `<strong>Eş:</strong> ${escapeHtml(info.syn)}` : "";
+  document.getElementById("ttAnt").innerHTML = info.ant ? `<strong>Zıt:</strong> ${escapeHtml(info.ant)}` : "";
+  document.getElementById("ttNear").innerHTML = info.near ? `<strong>Tanım/Yakın:</strong> ${escapeHtml(info.near)}` : "";
+}
+
+function addCurrentLookupToTable() {
+  if (!currentLookupDraft) return;
+  const day = daysData[activeDayIdx];
+  const d = currentLookupDraft;
+  const existsIdx = day.words.findIndex(w => w.word && w.word.toLowerCase() === d.word.toLowerCase());
+  const payload = {
+    word: d.word,
+    pos: d.pos || "",
+    syn: d.syn || "",
+    ant: d.ant || "",
+    near: d.near || "",
+    tr: d.tr || d.word,
+    mark: (d.paraIdx !== undefined) ? { paraIdx: d.paraIdx, start: d.start, end: d.end } : undefined
+  };
+  if (existsIdx >= 0) {
+    day.words[existsIdx] = { ...day.words[existsIdx], ...payload };
+  } else {
+    day.words.push(payload);
+  }
+  saveData();
+  renderTabs();
+  renderWorkspace();
+}
+
+function inspectSelectedText() {
+  if (!pendingSelection) return;
+  const { paraIdx, start, end, text } = pendingSelection;
+  document.getElementById("selectionBar").style.display = "none";
+  lookupWordInstant({ stopPropagation: () => {}, clientX: window.innerWidth / 2, clientY: 160 }, text, paraIdx, start, end);
+}
+
+async function markSelectedText() {
   if (!pendingSelection) return;
   const day = daysData[activeDayIdx];
   const { paraIdx, start, end, text } = pendingSelection;
-  const tr = prompt(`"${text}" için Türkçe karşılık (isteğe bağlı):`, "") || "İşaretli kelime";
+  pendingSelection = null;
+  document.getElementById("selectionBar").style.display = "none";
+  window.getSelection()?.removeAllRanges();
+
   day.words.push({
     word: text,
     pos: "",
     syn: "",
     ant: "",
     near: "",
-    tr: tr.trim() || "İşaretli kelime",
+    tr: "Çevriliyor...",
     mark: { paraIdx, start, end }
   });
-  pendingSelection = null;
-  document.getElementById("selectionBar").style.display = "none";
-  window.getSelection()?.removeAllRanges();
+  const newIdx = day.words.length - 1;
+  saveData();
+  renderTabs();
+  renderWorkspace();
+
+  const info = await fetchDictionaryEntry(text);
+  if (info && day.words[newIdx]) {
+    day.words[newIdx] = {
+      ...day.words[newIdx],
+      pos: info.pos || "",
+      syn: info.syn || "",
+      ant: info.ant || "",
+      near: info.near || "",
+      tr: info.tr || text
+    };
+  }
   saveData();
   renderTabs();
   renderWorkspace();
@@ -993,24 +1290,50 @@ function openPronPopoverForField(e, wordIdx, field, tokenIdx, roleLabel) {
   tt.style.top = Math.max(10, y) + "px";
 }
 
-function showTooltip(e, wordIdx) {
+async function showTooltip(e, wordIdx) {
   e.stopPropagation();
-  const w = daysData[activeDayIdx].words[wordIdx];
+  const day = daysData[activeDayIdx];
+  const w = day?.words?.[wordIdx];
   if (!w) return;
   currentTooltipWord = w.word || "";
   updateVoiceButtons();
   const tt = document.getElementById("wordTooltip");
+  const addBtn = document.getElementById("ttAddToTableBtn"); if (addBtn) addBtn.style.display = "none";
   document.getElementById("ttRole").textContent = "İşaretli Kelime";
   document.getElementById("ttWord").textContent = `${w.word} ${w.pos || ""}`;
-  document.getElementById("ttTr").textContent = `TR: ${w.tr}`;
-  document.getElementById("ttSyn").innerHTML = w.syn ? `<strong>Eş:</strong> ${w.syn}` : "";
-  document.getElementById("ttAnt").innerHTML = w.ant ? `<strong>Zıt:</strong> ${w.ant}` : "";
-  document.getElementById("ttNear").innerHTML = w.near ? `<strong>Yakın:</strong> ${w.near}` : "";
+  document.getElementById("ttTr").textContent = `TR: ${w.tr || "-"}`;
+  document.getElementById("ttSyn").innerHTML = `<strong>Eş:</strong> ${escapeHtml(w.syn || "-")}`;
+  document.getElementById("ttAnt").innerHTML = `<strong>Zıt:</strong> ${escapeHtml(w.ant || "-")}`;
+  document.getElementById("ttNear").innerHTML = w.near ? `<strong>Yakın:</strong> ${escapeHtml(w.near)}` : "";
   tt.style.display = "block";
   const x = Math.min(e.clientX + 12, window.innerWidth - 330);
   const y = Math.min(e.clientY + 14, window.innerHeight - 160);
   tt.style.left = Math.max(10, x) + "px";
   tt.style.top = Math.max(10, y) + "px";
+
+  const needsTr = !w.tr || w.tr === "İşaretli kelime" || w.tr.toLowerCase() === (w.word || "").toLowerCase();
+  const needsRel = !w.syn || !w.ant;
+  if ((needsTr || needsRel) && w.word) {
+    const info = await fetchDictionaryEntry(w.word);
+    if (!info) return;
+    let changed = false;
+    if (needsTr && info.tr && info.tr !== w.word) { w.tr = info.tr; changed = true; }
+    if (!w.syn && info.syn) { w.syn = info.syn; changed = true; }
+    if (!w.ant && info.ant) { w.ant = info.ant; changed = true; }
+    if (!w.pos && info.pos) { w.pos = info.pos; changed = true; }
+    if (!w.near && info.near) { w.near = info.near; changed = true; }
+    if (changed) {
+      saveData();
+      renderWorkspace();
+    }
+    if (currentTooltipWord.toLowerCase() === w.word.toLowerCase()) {
+      document.getElementById("ttWord").textContent = `${w.word} ${w.pos || ""}`;
+      document.getElementById("ttTr").textContent = `TR: ${w.tr || "-"}`;
+      document.getElementById("ttSyn").innerHTML = `<strong>Eş:</strong> ${escapeHtml(w.syn || "-")}`;
+      document.getElementById("ttAnt").innerHTML = `<strong>Zıt:</strong> ${escapeHtml(w.ant || "-")}`;
+      document.getElementById("ttNear").innerHTML = w.near ? `<strong>Yakın:</strong> ${escapeHtml(w.near)}` : "";
+    }
+  }
 }
 
 function closeTooltip() {
