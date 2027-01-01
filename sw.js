@@ -1,7 +1,8 @@
-const CACHE_NAME = "yds-yokdil-pwa-v1";
+const CACHE_NAME = "yds-yokdil-pwa-v7";
 const ASSETS = [
   "./",
   "./index.html",
+  "./privacy.html",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"

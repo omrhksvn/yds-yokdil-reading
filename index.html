@@ -24,6 +24,9 @@
     --border: #cbd5e1;
     --danger: #b91c1c;
     --highlight: #fef08a;
+    --user-mark-bg: rgba(15, 118, 110, 0.22);
+    --user-mark-border: #0f766e;
+    --user-mark-text: #0f172a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   body { background-color: var(--bg); color: var(--text); line-height: 1.5; padding: 20px 16px; }
@@ -87,6 +90,48 @@
     cursor: pointer;
   }
   .day-tab-add:hover { background: #ccfbf1; }
+  .day-history-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text);
+  }
+  .history-badge {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+  }
+  .history-summary { color: var(--muted); }
+  .history-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn-mini {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--primary);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-mini:hover { background: var(--primary-light); }
+  .btn-mini.danger:hover { background: #fee2e2; color: var(--danger); border-color: #fca5a5; }
 
   .mode-bar {
     display: flex;
@@ -138,6 +183,21 @@
     cursor: pointer;
   }
   button.btn-primary:hover { background: var(--accent-hover); }
+  button.btn-secondary {
+    background: #e2e8f0;
+    color: var(--primary);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.btn-secondary:hover { background: #cbd5e1; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .import-status { font-size: 0.79rem; color: var(--muted); margin-top: 8px; min-height: 1.1em; }
+  .import-status.ok { color: var(--accent); font-weight: 600; }
+  .import-status.err { color: var(--danger); font-weight: 600; }
 
   .workspace { display: grid; gap: 18px; }
   .workspace.mode-split { grid-template-columns: 1.15fr 1fr; align-items: start; }
@@ -182,24 +242,82 @@
   .reading-body.font-sm { font-size: 0.96rem; line-height: 1.75; }
   .reading-body.font-lg { font-size: 1.24rem; line-height: 1.9; }
 
+  .color-picker-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .color-picker-wrap input[type="color"] {
+    width: 24px;
+    height: 22px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+  .selection-bar {
+    display: none;
+    position: fixed;
+    z-index: 9998;
+    background: #0f172a;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 9px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+    gap: 6px;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+  .selection-bar button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
   .vocab-mark {
-    background: var(--highlight);
-    color: #0f172a;
+    background: var(--user-mark-bg);
+    color: var(--user-mark-text);
     padding: 1px 4px;
     border-radius: 4px;
     font-weight: 600;
     cursor: pointer;
-    border-bottom: 2px solid #eab308;
+    border-bottom: 2px solid var(--user-mark-border);
     transition: background 0.15s ease;
   }
-  .vocab-mark:hover { background: #fde047; }
-  .reading-body.no-highlight .vocab-mark {
-    background: transparent;
-    border-bottom: none;
-    font-weight: inherit;
-    padding: 0;
+  .tt-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-right: 18px;
+    margin-bottom: 4px;
   }
-
+  .tt-audio-btn {
+    background: rgba(255,255,255,0.14);
+    color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .tt-audio-btn:hover { background: rgba(94,234,212,0.25); border-color: #5eead4; }
+  .tt-audio-btn.active-voice { background: var(--accent); border-color: #5eead4; color: #fff; }
   .word-tooltip {
     position: fixed;
     z-index: 9999;
@@ -240,36 +358,71 @@
   }
   tr:last-child td { border-bottom: none; }
   tr:hover { background: #f8fafc; }
+  .pron-token {
+    display: inline-block;
+    padding: 1px 5px;
+    margin: 1px 2px;
+    border-radius: 5px;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: var(--primary);
+    border: 1px solid transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .pron-token:hover {
+    background: var(--primary-light);
+    border-color: var(--accent);
+  }
+  .pron-token.active-token {
+    background: var(--user-mark-bg);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .tt-label {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
   .word-main { font-weight: 700; color: var(--primary); }
   .word-pos { font-size: 0.72rem; color: var(--muted); font-style: italic; margin-left: 4px; }
   .masked {
     background: #e2e8f0;
     color: transparent;
-    border-radius: 5px;
-    padding: 3px 9px;
+    border-radius: 6px;
+    padding: 0 12px;
     cursor: pointer;
     user-select: none;
-    display: inline-block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
-    min-width: 68px;
+    width: 100%;
+    min-width: 140px;
+    height: 46px;
+    font-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
   }
   .masked::after {
     content: "Göster";
     color: #475569;
-    font-size: 0.74rem;
+    font-size: 0.84rem;
     font-weight: 600;
-    position: absolute;
-    left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
+    line-height: 1;
   }
   .revealed {
     background: #dcfce7;
     color: #166534;
     font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 5px;
+    padding: 8px 12px;
+    border-radius: 6px;
     cursor: pointer;
-    display: inline-block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 140px;
+    min-height: 46px;
   }
   .del-btn { background: none; border: none; color: #94a3b8; font-size: 1rem; cursor: pointer; }
   .del-btn:hover { color: var(--danger); }
@@ -289,7 +442,22 @@
   }
   textarea { resize: vertical; }
   .full { grid-column: 1 / -1; }
-  .empty-state { padding: 26px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+  .empty-state {
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -297,7 +465,7 @@
   <header>
     <div>
       <h1>YDS &amp; YÖKDİL Okuma ve Kelime Arayüzü</h1>
-      <p>Makaleyi okurken sarı vurgulanan kelimelere tıkla • Anlamını, eş ve zıt anlamlarını anında gör</p>
+      <p>Kendi makaleni ve kelimelerini ekle • Vurgulanan kelimelere tıklayarak anlamını, eş ve zıt anlamlarını gör</p>
     </div>
     <div class="stats">
       <div class="stat-box"><span id="totalWords">0</span><small>Kelime</small></div>
@@ -306,6 +474,7 @@
   </header>
 
   <div class="day-tabs-wrap" id="dayTabs"></div>
+  <div class="day-history-bar" id="dayHistoryBar"></div>
 
   <div class="mode-bar">
     <div class="mode-btns">
@@ -314,6 +483,9 @@
       <button class="mode-btn" id="btnModeVocab" onclick="setMode('vocab')">Sadece Kelime Tablosu</button>
     </div>
     <div class="reader-tools">
+      <label class="color-picker-wrap" title="Buton ve işaretleme rengini seç">
+        Renk <input type="color" id="accentColorPicker" value="#0f766e" onchange="applyThemeColor(this.value)">
+      </label>
       <button class="btn-outline" onclick="toggleHighlight()" id="btnHighlight">Vurguları Kapat</button>
       <button class="btn-outline" onclick="cycleFontSize()" id="btnFont">Yazı: Orta</button>
       <button class="btn-outline" onclick="toggleAllTr(true)">Türkçeleri Göster</button>
@@ -362,17 +534,34 @@
       <div class="form-inputs">
         <input type="text" id="artTitleInput" placeholder="Makale Başlığı">
         <input type="text" id="artSourceInput" placeholder="Kaynak (örn: ScienceDaily)">
-        <input type="text" id="artUrlInput" class="full" placeholder="Kaynak Linki (https://...)">
-        <textarea id="artTextInput" class="full" rows="3" placeholder="Makale metnini buraya yapıştır (paragraflar arasına Enter koy)..."></textarea>
+        <input type="text" id="artUrlInput" class="full" placeholder="Kaynak Linki (https://... — yapıştırıp 'Linkten İçeri Aktar'a bas)">
+        <textarea id="artTextInput" class="full" rows="3" placeholder="Makale veya haber metnini buraya yapıştır veya linkten aktar (paragraflar arasına Enter koy)..."></textarea>
       </div>
-      <button class="btn-primary" onclick="saveArticle()">Makaleyi Kaydet</button>
+      <div class="btn-row">
+        <button class="btn-secondary" type="button" id="btnFetchUrl" onclick="importFromUrl()">Linkten İçeri Aktar</button>
+        <button class="btn-primary" type="button" onclick="saveArticle()">Makaleyi Kaydet</button>
+      </div>
+      <div class="import-status" id="importStatus"></div>
     </div>
   </div>
+
+  <footer>
+    Tüm içerikler cihazınızda saklanır • <a href="./privacy.html">Gizlilik Politikası</a>
+  </footer>
+</div>
+
+<div class="selection-bar" id="selectionBar">
+  <button type="button" id="btnMarkSelection" onclick="markSelectedText()">Seçili Kelimeyi İşaretle</button>
 </div>
 
 <div class="word-tooltip" id="wordTooltip">
   <button class="tt-close" onclick="closeTooltip()">×</button>
-  <h4 id="ttWord"></h4>
+  <div class="tt-label" id="ttRole"></div>
+  <div class="tt-header">
+    <h4 id="ttWord"></h4>
+    <button class="tt-audio-btn" id="btnSpeakUS" type="button" title="Amerikan İngilizcesi telaffuzu" onclick="speakWord('en-US')">🔊 US</button>
+    <button class="tt-audio-btn" id="btnSpeakUK" type="button" title="İngiltere İngilizcesi telaffuzu" onclick="speakWord('en-GB')">🔊 UK</button>
+  </div>
   <div class="tt-tr" id="ttTr"></div>
   <div class="tt-row" id="ttSyn"></div>
   <div class="tt-row" id="ttAnt"></div>
@@ -380,37 +569,45 @@
 </div>
 
 <script>
+function formatTodayLabel() {
+  const now = new Date();
+  return now.toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric" });
+}
+
 const DEFAULT_DAYS = [
   {
     name: "Gün 1",
-    topic: "ScienceDaily – Parazitler & Trans-spliceosome (RNA)",
-    article: {
-      title: "Scientists solve a 40-year mystery behind the molecular machine that keeps deadly parasites alive",
-      source: "ScienceDaily (University of Liège)",
-      url: "https://www.sciencedaily.com/releases/2026/12/261212075354.htm",
-      paragraphs: [
-        "Scientists have uncovered the inner workings of a gigantic molecular machine that dangerous parasites depend on to survive, solving a nearly 40-year-old mystery. Its unique features could allow researchers to develop drugs that selectively disable parasites without harming human cells.",
-        "The impact of these parasites extends well beyond human health. Some trypanosomatids infect livestock, resulting in substantial economic losses, while others attack agricultural crops and considerably reduce yields.",
-        "The parasites cannot survive without it, and humans do not use this particular form of RNA processing. A treatment capable of interfering with the mechanism could potentially disable the parasites while allowing human cells to function normally.",
-        "A complex molecular assembly called the trans-spliceosome carries out this essential task. Despite its discovery nearly four decades ago, scientists have struggled to understand how its individual components interact to perform this vital biological reaction. The breakthrough offers a promising direction for developing more targeted treatments against parasitic diseases that remain difficult to combat."
-      ]
-    },
-    words: [
-      { word: "uncover", match: "uncovered|uncover", pos: "v.", syn: "reveal, discover, expose", ant: "conceal, hide, obscure", near: "unearth, shed light on", tr: "ortaya çıkarmak, açığa çıkarmak" },
-      { word: "selectively", pos: "adv.", syn: "specifically, discriminately", ant: "indiscriminately, randomly", near: "selectively target", tr: "seçici bir şekilde, özellikle" },
-      { word: "disable", pos: "v.", syn: "deactivate, incapacitate, paralyze", ant: "enable, activate, empower", near: "impair, render ineffective", tr: "devre dışı bırakmak, etkisiz hale getirmek" },
-      { word: "substantial", pos: "adj.", syn: "considerable, significant, sizable", ant: "negligible, minor, trivial", near: "substantial losses", tr: "önemli ölçüde, kayda değer, büyük" },
-      { word: "yield", match: "yields|yield", pos: "n.", syn: "output, harvest, return", ant: "loss, deficit", near: "reduce crop yields", tr: "verim, ürün, hasat" },
-      { word: "interfere with", match: "interfering with|interfere with", pos: "v.", syn: "disrupt, hinder, impede", ant: "facilitate, assist, promote", near: "obstruct, intervene in", tr: "müdahale etmek, aksatmak, engel olmak" },
-      { word: "essential", pos: "adj.", syn: "vital, crucial, indispensable", ant: "unnecessary, optional, dispensable", near: "fundamental, imperative", tr: "hayati, temel, olmazsa olmaz" },
-      { word: "breakthrough", pos: "n.", syn: "advancement, leap, discovery", ant: "setback, regression, stagnation", near: "major breakthrough", tr: "atılım, çığır açan gelişme" },
-      { word: "combat", pos: "v.", syn: "fight, tackle, counter", ant: "support, encourage, tolerate", near: "combat disease", tr: "mücadele etmek, savaşmak" },
-      { word: "promising", pos: "adj.", syn: "encouraging, hopeful, auspicious", ant: "discouraging, bleak, unpromising", near: "a promising direction", tr: "umut verici, gelecek vaat eden" }
-    ]
+    dateLabel: formatTodayLabel(),
+    updatedAt: new Date().toISOString(),
+    topic: "Kendi makaleni eklemek için aşağıdaki formu kullanabilirsin",
+    article: null,
+    words: []
   }
 ];
 
-const STORAGE_KEY = "yds_yokdil_reader_v4";
+const STORAGE_KEY = "yds_yokdil_reader_v7";
+const COLOR_KEY = "yds_yokdil_accent_color_v1";
+const VOICE_KEY = "yds_yokdil_voice_lang_v1";
+let currentTooltipWord = "";
+let preferredVoiceLang = localStorage.getItem(VOICE_KEY) || "en-US";
+
+function hexToRgba(hex, alpha) {
+  const clean = (hex || "#0f766e").replace("#", "");
+  if (clean.length !== 6) return `rgba(15, 118, 110, ${alpha})`;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function applyThemeColor(hex) {
+  const root = document.documentElement;
+  root.style.setProperty("--accent", hex);
+  root.style.setProperty("--accent-hover", hex);
+  root.style.setProperty("--user-mark-bg", hexToRgba(hex, 0.22));
+  root.style.setProperty("--user-mark-border", hex);
+  localStorage.setItem(COLOR_KEY, hex);
+}
 let stored = null;
 try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
 let daysData = (Array.isArray(stored) && stored.length > 0) ? stored : DEFAULT_DAYS;
@@ -421,7 +618,13 @@ let fontSizes = ["font-sm", "", "font-lg"];
 let fontLabels = ["Küçük", "Orta", "Büyük"];
 let fontIdx = 1;
 
-function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(daysData)); }
+function saveData() {
+  if (daysData[activeDayIdx]) {
+    daysData[activeDayIdx].updatedAt = new Date().toISOString();
+    if (!daysData[activeDayIdx].dateLabel) daysData[activeDayIdx].dateLabel = formatTodayLabel();
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(daysData));
+}
 
 function setMode(mode) {
   const ws = document.getElementById("workspace");
@@ -465,21 +668,138 @@ function createNewDay() {
   const name = prompt("Yeni gün adı:", `Gün ${daysData.length + 1}`);
   if (!name || !name.trim()) return;
   const topic = prompt("Makale / Konu başlığı (isteğe bağlı):", "") || "";
-  daysData.push({ name: name.trim(), topic: topic.trim(), article: null, words: [] });
+  daysData.push({
+    name: name.trim(),
+    dateLabel: formatTodayLabel(),
+    updatedAt: new Date().toISOString(),
+    topic: topic.trim(),
+    article: null,
+    words: []
+  });
   activeDayIdx = daysData.length - 1;
   saveData(); renderTabs(); renderWorkspace();
 }
 
-function highlightParagraph(text, words) {
-  let result = text;
-  words.forEach((w, wi) => {
-    const pattern = w.match ? w.match : w.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const regex = new RegExp(`\\b(${pattern})\\b`, "gi");
-    result = result.replace(regex, `<span class="vocab-mark" onclick="showTooltip(event, ${wi})">$1</span>`);
-  });
-  return result;
+function renameActiveDay() {
+  const day = daysData[activeDayIdx];
+  if (!day) return;
+  const nextName = prompt("Gün adını güncelle:", day.name);
+  if (!nextName || !nextName.trim()) return;
+  day.name = nextName.trim();
+  saveData(); renderTabs(); renderWorkspace();
 }
 
+function deleteActiveDay() {
+  if (daysData.length <= 1) {
+    alert("En az bir gün sekmesi kalmalıdır.");
+    return;
+  }
+  const day = daysData[activeDayIdx];
+  if (!confirm(`"${day.name}" günündeki makale ve kelimeler silinsin mi?`)) return;
+  daysData.splice(activeDayIdx, 1);
+  if (activeDayIdx >= daysData.length) activeDayIdx = daysData.length - 1;
+  revealedKeys.clear();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(daysData));
+  renderTabs(); renderWorkspace();
+}
+
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(daysData, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "yds_yokdil_calisma_yedegi.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function triggerImportJson() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "application/json,.json";
+  input.onchange = () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ""));
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("invalid");
+        daysData = parsed;
+        activeDayIdx = 0;
+        revealedKeys.clear();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(daysData));
+        renderTabs(); renderWorkspace();
+        alert("Çalışma hafızası geri yüklendi.");
+      } catch (e) {
+        alert("Geçerli bir yedek JSON dosyası seçilemedi.");
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  };
+  input.click();
+}
+
+function renderHistoryBar() {
+  const bar = document.getElementById("dayHistoryBar");
+  if (!bar) return;
+  const day = daysData[activeDayIdx];
+  if (!day) return;
+  const hasArticle = !!(day.article && day.article.paragraphs && day.article.paragraphs.length > 0);
+  const artTitle = hasArticle ? (day.article.title || "Başlıksız metin") : "Henüz metin eklenmedi";
+  const dateTxt = day.dateLabel || formatTodayLabel();
+  const timeTxt = day.updatedAt
+    ? new Date(day.updatedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+    : "";
+
+  bar.innerHTML = `
+    <div class="history-meta">
+      <span class="history-badge">${day.name} • ${dateTxt}${timeTxt ? " " + timeTxt : ""}</span>
+      <span class="history-summary"><strong>${day.words.length}</strong> kelime • ${hasArticle ? "Metin: " + artTitle : artTitle}</span>
+    </div>
+    <div class="history-actions">
+      <button class="btn-mini" type="button" onclick="renameActiveDay()">Adlandır</button>
+      <button class="btn-mini" type="button" onclick="exportBackupJson()">Yedekle (JSON)</button>
+      <button class="btn-mini" type="button" onclick="triggerImportJson()">Geri Yükle</button>
+      <button class="btn-mini danger" type="button" onclick="deleteActiveDay()">Günü Sil</button>
+    </div>
+  `;
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderParagraphWithUserMarks(paraIdx, text, words) {
+  const marks = [];
+  words.forEach((w, wi) => {
+    if (w && w.mark && Number(w.mark.paraIdx) === paraIdx) {
+      const start = Number(w.mark.start);
+      const end = Number(w.mark.end);
+      if (!Number.isNaN(start) && !Number.isNaN(end) && end > start && end <= text.length) {
+        marks.push({ start, end, wi });
+      }
+    }
+  });
+  if (marks.length === 0) return escapeHtml(text);
+
+  marks.sort((a, b) => a.start - b.start);
+  let out = "";
+  let cursor = 0;
+  for (const m of marks) {
+    if (m.start < cursor) continue;
+    out += escapeHtml(text.slice(cursor, m.start));
+    const slice = text.slice(m.start, m.end);
+    out += `<span class="vocab-mark" onclick="showTooltip(event, ${m.wi})">${escapeHtml(slice)}</span>`;
+    cursor = m.end;
+  }
+  out += escapeHtml(text.slice(cursor));
+  return out;
+}
 function renderWorkspace() {
   const day = daysData[activeDayIdx];
   document.getElementById("addWordTitle").textContent = `+ ${day.name} İçin Yeni Kelime Ekle`;
@@ -495,27 +815,31 @@ function renderWorkspace() {
     if (day.article.source) meta += `Kaynak: ${day.article.source}`;
     if (day.article.url) meta += ` • <a href="${day.article.url}" target="_blank" rel="noopener">Orijinal Sayfa</a>`;
     artMeta.innerHTML = meta;
-    readingBody.innerHTML = day.article.paragraphs.map(p => `<p>${highlightParagraph(p, day.words)}</p>`).join("");
+    readingBody.innerHTML = day.article.paragraphs.map((p, pi) => `<p data-para="${pi}">${renderParagraphWithUserMarks(pi, p, day.words)}</p>`).join("");
   } else {
     artHeading.textContent = `${day.name} — Makale`;
     artMeta.innerHTML = day.topic || "Henüz metin eklenmedi";
-    readingBody.innerHTML = `<div class="empty-state">Bu gün için henüz bir makale eklenmemiş.</div>`;
+    readingBody.innerHTML = `<div class="empty-state">Bu gün için henüz bir makale eklenmemiş.<br>Aşağıdaki <strong>"${day.name} Makalesini Ekle / Güncelle"</strong> bölümünden kendi makale veya haber metnini yapıştırarak başlayabilirsin.</div>`;
   }
 
   document.getElementById("vocabHeading").textContent = `${day.name} — Kelime Tablosu`;
   const wrap = document.getElementById("vocabTableWrap");
-  if (day.words.length === 0) { wrap.innerHTML = `<div class="empty-state">Bu günde henüz kelime yok.</div>`; return; }
+  if (day.words.length === 0) {
+    wrap.innerHTML = `<div class="empty-state">Bu günde henüz kelime yok.<br>Aşağıdaki <strong>"+ ${day.name} İçin Yeni Kelime Ekle"</strong> formundan kelime ekleyebilirsin.</div>`;
+    renderHistoryBar();
+    return;
+  }
 
   let rows = day.words.map((w, wi) => {
     const key = `${activeDayIdx}-${wi}`;
     const isRev = revealedKeys.has(key);
     return `
       <tr>
-        <td><span class="word-main">${w.word}</span><span class="word-pos">${w.pos || ""}</span></td>
-        <td>${w.syn || "-"}</td>
-        <td>${w.ant || "-"}</td>
-        <td>${w.near || "-"}</td>
-        <td><span class="${isRev ? "revealed" : "masked"}" onclick="toggleTr('${key}')">${w.tr}</span></td>
+        <td>${renderPronCell(w.word, wi, "word", "Kelime")}<span class="word-pos">${escapeHtml(w.pos || "")}</span></td>
+        <td>${renderPronCell(w.syn, wi, "syn", "Eş Anlam")}</td>
+        <td>${renderPronCell(w.ant, wi, "ant", "Zıt Anlam")}</td>
+        <td>${renderPronCell(w.near, wi, "near", "Yakın Anlam")}</td>
+        <td><span class="${isRev ? "revealed" : "masked"}" onclick="toggleTr('${key}')">${escapeHtml(w.tr)}</span></td>
         <td><button class="del-btn" title="Sil" onclick="deleteWord(${wi})">×</button></td>
       </tr>
     `;
@@ -523,12 +847,160 @@ function renderWorkspace() {
 
   wrap.innerHTML = `<table><thead><tr><th>Kelime</th><th>Eş Anlam</th><th>Zıt Anlam</th><th>Yakın Anlam</th><th>Türkçe</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
+  renderHistoryBar();
+
+let pendingSelection = null;
+
+document.addEventListener("selectionchange", () => {
+  const bar = document.getElementById("selectionBar");
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) {
+    pendingSelection = null;
+    if (bar) bar.style.display = "none";
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  const readingBody = document.getElementById("readingBody");
+  if (!readingBody || !readingBody.contains(range.commonAncestorContainer)) {
+    pendingSelection = null;
+    if (bar) bar.style.display = "none";
+    return;
+  }
+  const pEl = range.startContainer.nodeType === 1
+    ? range.startContainer.closest("p[data-para]")
+    : range.startContainer.parentElement?.closest("p[data-para]");
+  if (!pEl) return;
+  const paraIdx = Number(pEl.getAttribute("data-para"));
+  const day = daysData[activeDayIdx];
+  const rawPara = day?.article?.paragraphs?.[paraIdx];
+  if (typeof rawPara !== "string") return;
+
+  const selectedText = sel.toString().trim();
+  if (!selectedText || selectedText.length > 80) return;
+
+  const preRange = document.createRange();
+  preRange.selectNodeContents(pEl);
+  preRange.setEnd(range.startContainer, range.startOffset);
+  const startOffset = preRange.toString().length;
+  const endOffset = startOffset + sel.toString().length;
+
+  pendingSelection = { paraIdx, start: startOffset, end: endOffset, text: selectedText };
+  const rect = range.getBoundingClientRect();
+  if (bar) {
+    bar.style.display = "flex";
+    bar.style.left = Math.max(10, Math.min(rect.left, window.innerWidth - 190)) + "px";
+    bar.style.top = Math.max(10, rect.top - 44) + "px";
+  }
+});
+
+function markSelectedText() {
+  if (!pendingSelection) return;
+  const day = daysData[activeDayIdx];
+  const { paraIdx, start, end, text } = pendingSelection;
+  const tr = prompt(`"${text}" için Türkçe karşılık (isteğe bağlı):`, "") || "İşaretli kelime";
+  day.words.push({
+    word: text,
+    pos: "",
+    syn: "",
+    ant: "",
+    near: "",
+    tr: tr.trim() || "İşaretli kelime",
+    mark: { paraIdx, start, end }
+  });
+  pendingSelection = null;
+  document.getElementById("selectionBar").style.display = "none";
+  window.getSelection()?.removeAllRanges();
+  saveData();
+  renderTabs();
+  renderWorkspace();
+}
+
+function updateVoiceButtons() {
+  const usBtn = document.getElementById("btnSpeakUS");
+  const ukBtn = document.getElementById("btnSpeakUK");
+  if (!usBtn || !ukBtn) return;
+  usBtn.classList.toggle("active-voice", preferredVoiceLang === "en-US");
+  ukBtn.classList.toggle("active-voice", preferredVoiceLang === "en-GB");
+}
+
+function speakWord(lang) {
+  const text = (currentTooltipWord || "").trim();
+  if (!text) return;
+  preferredVoiceLang = lang || "en-US";
+  localStorage.setItem(VOICE_KEY, preferredVoiceLang);
+  updateVoiceButtons();
+
+  if (!("speechSynthesis" in window)) {
+    alert("Bu cihazda sesli telaffuz (SpeechSynthesis) desteklenmiyor.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = preferredVoiceLang;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const matched =
+    voices.find(v => v.lang && v.lang.toLowerCase() === preferredVoiceLang.toLowerCase()) ||
+    voices.find(v => v.lang && v.lang.toLowerCase().startsWith(preferredVoiceLang.slice(0, 2).toLowerCase()));
+  if (matched) utter.voice = matched;
+  utter.rate = 0.95;
+  window.speechSynthesis.speak(utter);
+}
+
+function splitPronTokens(raw) {
+  if (!raw || !String(raw).trim()) return [];
+  return String(raw)
+    .split(/[,;/|]+/)
+    .map(t => t.trim())
+    .filter(Boolean);
+}
+
+function renderPronCell(raw, wordIdx, field, roleLabel) {
+  const tokens = splitPronTokens(raw);
+  if (tokens.length === 0) return "-";
+  return tokens.map((tok, ti) => {
+    const cls = field === "word" ? "pron-token word-main" : "pron-token";
+    return `<span class="${cls}" title="${escapeHtml(roleLabel)} telaffuzu için tıkla" onclick="openPronPopoverForField(event, ${wordIdx}, '${field}', ${ti}, '${escapeHtml(roleLabel)}')">${escapeHtml(tok)}</span>`;
+  }).join("");
+}
+
+function openPronPopoverForField(e, wordIdx, field, tokenIdx, roleLabel) {
+  e.stopPropagation();
+  const w = daysData[activeDayIdx]?.words?.[wordIdx];
+  if (!w) return;
+  const rawVal = w[field] || "";
+  const tokens = splitPronTokens(rawVal);
+  const chosenText = tokens[tokenIdx] || w.word || "";
+  if (!chosenText) return;
+
+  document.querySelectorAll(".pron-token.active-token").forEach(el => el.classList.remove("active-token"));
+  if (e.currentTarget) e.currentTarget.classList.add("active-token");
+
+  currentTooltipWord = chosenText;
+  updateVoiceButtons();
+
+  const tt = document.getElementById("wordTooltip");
+  document.getElementById("ttRole").textContent = roleLabel || "Telaffuz";
+  document.getElementById("ttWord").textContent = chosenText;
+  document.getElementById("ttTr").textContent = field === "word" ? `TR: ${w.tr || ""}` : `Kaynak: ${w.word || ""}${w.tr ? " (" + w.tr + ")" : ""}`;
+  document.getElementById("ttSyn").innerHTML = w.syn ? `<strong>Eş:</strong> ${escapeHtml(w.syn)}` : "";
+  document.getElementById("ttAnt").innerHTML = w.ant ? `<strong>Zıt:</strong> ${escapeHtml(w.ant)}` : "";
+  document.getElementById("ttNear").innerHTML = w.near ? `<strong>Yakın:</strong> ${escapeHtml(w.near)}` : "";
+
+  tt.style.display = "block";
+  const x = Math.min(e.clientX + 12, window.innerWidth - 330);
+  const y = Math.min(e.clientY + 14, window.innerHeight - 175);
+  tt.style.left = Math.max(10, x) + "px";
+  tt.style.top = Math.max(10, y) + "px";
+}
 
 function showTooltip(e, wordIdx) {
   e.stopPropagation();
   const w = daysData[activeDayIdx].words[wordIdx];
   if (!w) return;
+  currentTooltipWord = w.word || "";
+  updateVoiceButtons();
   const tt = document.getElementById("wordTooltip");
+  document.getElementById("ttRole").textContent = "İşaretli Kelime";
   document.getElementById("ttWord").textContent = `${w.word} ${w.pos || ""}`;
   document.getElementById("ttTr").textContent = `TR: ${w.tr}`;
   document.getElementById("ttSyn").innerHTML = w.syn ? `<strong>Eş:</strong> ${w.syn}` : "";
@@ -541,7 +1013,10 @@ function showTooltip(e, wordIdx) {
   tt.style.top = Math.max(10, y) + "px";
 }
 
-function closeTooltip() { document.getElementById("wordTooltip").style.display = "none"; }
+function closeTooltip() {
+  document.getElementById("wordTooltip").style.display = "none";
+  document.querySelectorAll(".pron-token.active-token").forEach(el => el.classList.remove("active-token"));
+}
 document.addEventListener("click", (e) => { if (!e.target.closest("#wordTooltip") && !e.target.closest(".vocab-mark")) closeTooltip(); });
 
 function toggleTr(key) { if (revealedKeys.has(key)) revealedKeys.delete(key); else revealedKeys.add(key); renderWorkspace(); }
@@ -564,6 +1039,118 @@ function addWord() {
   daysData[activeDayIdx].words.push({ word, pos, syn, ant, near, tr });
   saveData(); renderTabs(); renderWorkspace();
   ["newWord", "newPos", "newSyn", "newAnt", "newNear", "newTr"].forEach(id => { document.getElementById(id).value = ""; });
+}
+
+function setImportStatus(msg, type) {
+  const el = document.getElementById("importStatus");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.className = "import-status" + (type ? " " + type : "");
+}
+
+function extractReadableTextFromHtml(htmlText) {
+  const doc = new DOMParser().parseFromString(htmlText, "text/html");
+  ["script", "style", "noscript", "iframe", "nav", "footer", "header", "aside", "form"].forEach(tag => {
+    doc.querySelectorAll(tag).forEach(n => n.remove());
+  });
+
+  const ogTitle = doc.querySelector('meta[property="og:title"]')?.getAttribute("content") || "";
+  const title = (ogTitle || doc.querySelector("title")?.textContent || "").trim();
+  const siteName = (doc.querySelector('meta[property="og:site_name"]')?.getAttribute("content") || "").trim();
+
+  const container = doc.querySelector("article") || doc.querySelector("main") || doc.body;
+  const blocks = Array.from(container ? container.querySelectorAll("p") : [])
+    .map(p => (p.textContent || "").replace(/\s+/g, " ").trim())
+    .filter(t => t.length >= 45);
+
+  let paragraphs = blocks;
+  if (paragraphs.length === 0) {
+    const desc = (doc.querySelector('meta[name="description"]')?.getAttribute("content") ||
+                  doc.querySelector('meta[property="og:description"]')?.getAttribute("content") || "").trim();
+    if (desc) paragraphs = [desc];
+  }
+  return { title, siteName, paragraphs };
+}
+
+async function importFromUrl() {
+  const rawUrl = document.getElementById("artUrlInput").value.trim();
+  if (!rawUrl) {
+    setImportStatus("Önce geçerli bir kaynak linki gir.", "err");
+    return;
+  }
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+    if (!/^https?:$/.test(parsed.protocol)) throw new Error("protocol");
+  } catch (e) {
+    setImportStatus("Bağlantı http:// veya https:// ile başlamalı.", "err");
+    return;
+  }
+
+  const btn = document.getElementById("btnFetchUrl");
+  btn.disabled = true;
+  btn.textContent = "Aktarılıyor...";
+  setImportStatus("Sayfa içeriği okunuyor...", "");
+
+  const endpoints = [
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(parsed.href),
+    "https://r.jina.ai/" + parsed.href
+  ];
+
+  let extracted = null;
+  let lastErr = "";
+
+  for (const endpoint of endpoints) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      const res = await fetch(endpoint, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const bodyText = await res.text();
+
+      if (endpoint.includes("jina.ai")) {
+        const lines = bodyText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const titleLine = (lines.find(l => l.startsWith("Title:")) || "").replace(/^Title:\s*/i, "").trim();
+        const paras = lines
+          .filter(l => !/^(Title:|URL Source:|Markdown Content:|Published Time:)/i.test(l) && !l.startsWith("#") && l.length >= 45)
+          .slice(0, 12);
+        if (paras.length > 0) {
+          extracted = { title: titleLine, siteName: parsed.hostname.replace(/^www\./, ""), paragraphs: paras };
+          break;
+        }
+      } else {
+        const parsedHtml = extractReadableTextFromHtml(bodyText);
+        if (parsedHtml.paragraphs.length > 0) {
+          extracted = {
+            title: parsedHtml.title,
+            siteName: parsedHtml.siteName || parsed.hostname.replace(/^www\./, ""),
+            paragraphs: parsedHtml.paragraphs.slice(0, 12)
+          };
+          break;
+        }
+      }
+    } catch (err) {
+      lastErr = err && err.message ? err.message : "Ağ hatası";
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Linkten İçeri Aktar";
+
+  if (!extracted || extracted.paragraphs.length === 0) {
+    setImportStatus("Bu site otomatik aktarıma izin vermedi (" + (lastErr || "erişim engeli") + "). Metni elle yapıştırıp kaydedebilirsin.", "err");
+    return;
+  }
+
+  if (extracted.title && !document.getElementById("artTitleInput").value.trim()) {
+    document.getElementById("artTitleInput").value = extracted.title;
+  }
+  if (extracted.siteName && !document.getElementById("artSourceInput").value.trim()) {
+    document.getElementById("artSourceInput").value = extracted.siteName;
+  }
+  document.getElementById("artTextInput").value = extracted.paragraphs.join("\n\n");
+  setImportStatus(extracted.paragraphs.length + " paragraf aktarıldı. İstersen düzenleyip 'Makaleyi Kaydet'e bas.", "ok");
 }
 
 function saveArticle() {
@@ -591,6 +1178,11 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+const savedColor = localStorage.getItem(COLOR_KEY) || "#0f766e";
+const pickerEl = document.getElementById("accentColorPicker");
+if (pickerEl) pickerEl.value = savedColor;
+applyThemeColor(savedColor);
+updateVoiceButtons();
 renderTabs();
 renderWorkspace();
 </script>
