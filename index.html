@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#1e3a5f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="readindex">
+<meta name="apple-mobile-web-app-title" content="ireadex">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>readindex — YDS & YÖKDİL Okuma ve Kelime Arayüzü</title>
+<title>ireadex — reading - hearing - comprehensing</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -161,6 +161,27 @@
   }
   .mode-btn.active { background: var(--accent); color: #fff; }
   .reader-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .align-group {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .align-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .align-btn:hover { background: var(--primary-light); color: var(--primary); }
+  .align-btn.active { background: var(--primary); color: #fff; }
+
   button.btn-outline {
     background: #fff;
     border: 1px solid var(--border);
@@ -237,10 +258,18 @@
     line-height: 1.85;
     color: #1e293b;
   }
-  .reading-body p { margin-bottom: 16px; }
+  .reading-body p { margin-bottom: 16px; overflow-wrap: break-word; }
   .reading-body p:last-child { margin-bottom: 0; }
   .reading-body.font-sm { font-size: 0.96rem; line-height: 1.75; }
   .reading-body.font-lg { font-size: 1.24rem; line-height: 1.9; }
+  .reading-body.align-left p { text-align: left; }
+  .reading-body.align-justify p { text-align: justify; text-justify: inter-word; hyphens: auto; }
+  .reading-body.align-right p { text-align: right; }
+  .reading-body.no-highlight .vocab-mark {
+    background: transparent;
+    border-bottom-color: transparent;
+    font-weight: inherit;
+  }
 
   .color-picker-wrap {
     display: inline-flex;
@@ -261,36 +290,6 @@
     background: transparent;
     cursor: pointer;
     padding: 0;
-  }
-  .lookup-bar {
-    display: none;
-    position: fixed;
-    z-index: 9998;
-    background: #0f172a;
-    color: #fff;
-    padding: 6px 10px;
-    border-radius: 9px;
-    box-shadow: 0 8px 22px rgba(0,0,0,0.28);
-    gap: 6px;
-    align-items: center;
-    font-size: 0.8rem;
-  }
-  .lookup-bar button {
-    border: none;
-    padding: 5px 10px;
-    border-radius: 6px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .lookup-bar .btn-inspect {
-    background: #1e293b;
-    color: #5eead4;
-    border: 1px solid rgba(94,234,212,0.35);
-  }
-  .lookup-bar .btn-mark-table {
-    background: var(--accent);
-    color: #fff;
   }
   .reading-word {
     cursor: pointer;
@@ -322,6 +321,11 @@
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
+  }
+  .selection-bar .btn-inspect {
+    background: #1e293b;
+    color: #5eead4;
+    border: 1px solid rgba(94,234,212,0.35);
   }
   .vocab-mark {
     background: var(--user-mark-bg);
@@ -396,6 +400,12 @@
   }
   tr:last-child td { border-bottom: none; }
   tr:hover { background: #f8fafc; }
+  .word-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
   .pron-token {
     display: inline-block;
     padding: 1px 5px;
@@ -421,8 +431,8 @@
     color: #94a3b8;
     margin-bottom: 4px;
   }
-  .word-main { font-weight: 700; color: var(--primary); }
-  .word-pos { font-size: 0.72rem; color: var(--muted); font-style: italic; margin-left: 4px; }
+  .word-main { font-weight: 700; color: var(--primary); margin: 0; }
+  .word-pos { font-size: 0.74rem; color: var(--muted); font-style: italic; line-height: 1.2; padding-left: 2px; }
   .masked {
     background: #e2e8f0;
     color: transparent;
@@ -502,7 +512,7 @@
 <div class="container">
   <header>
     <div>
-      <h1>YDS &amp; YÖKDİL Okuma ve Kelime Arayüzü</h1>
+      <h1>reading - hearing - comprehensing</h1>
       <p>Kendi makaleni ve kelimelerini ekle • Vurgulanan kelimelere tıklayarak anlamını, eş ve zıt anlamlarını gör</p>
     </div>
     <div class="stats">
@@ -538,8 +548,13 @@
           <h2 id="artHeading">Makale</h2>
           <div class="panel-sub" id="artMeta"></div>
         </div>
+        <div class="align-group" role="group" aria-label="Paragraf Hizalama">
+          <button type="button" class="align-btn active" id="btnAlignLeft" onclick="setReadingAlign('left')" title="Sola yaslı">Sola Yaslı</button>
+          <button type="button" class="align-btn" id="btnAlignJustify" onclick="setReadingAlign('justify')" title="İki yana yaslı">İki Yana</button>
+          <button type="button" class="align-btn" id="btnAlignRight" onclick="setReadingAlign('right')" title="Sağa yaslı">Sağa Yaslı</button>
+        </div>
       </div>
-      <div class="reading-body" id="readingBody"></div>
+      <div class="reading-body align-left" id="readingBody"></div>
     </section>
 
     <section class="panel vocab-panel">
@@ -627,11 +642,36 @@ const DEFAULT_DAYS = [
   }
 ];
 
-const STORAGE_KEY = "readindex_reader_v1";
-const COLOR_KEY = "readindex_accent_color_v1";
-const VOICE_KEY = "readindex_voice_lang_v1";
+const STORAGE_KEY = "ireadex_reader_v1";
+const COLOR_KEY = "ireadex_accent_color_v1";
+const VOICE_KEY = "ireadex_voice_lang_v1";
+const ALIGN_KEY = "ireadex_reading_align_v1";
+const VALID_ALIGNS = ["left", "justify", "right"];
 let currentTooltipWord = "";
 let preferredVoiceLang = localStorage.getItem(VOICE_KEY) || "en-US";
+
+function setReadingAlign(align, persist = true) {
+  const target = VALID_ALIGNS.includes(align) ? align : "left";
+  const body = document.getElementById("readingBody");
+  if (!body) return;
+
+  body.classList.remove("align-left", "align-justify", "align-right");
+  body.classList.add(`align-${target}`);
+
+  const map = {
+    left: "btnAlignLeft",
+    justify: "btnAlignJustify",
+    right: "btnAlignRight"
+  };
+  Object.entries(map).forEach(([key, id]) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle("active", key === target);
+  });
+
+  if (persist) {
+    localStorage.setItem(ALIGN_KEY, target);
+  }
+}
 
 function hexToRgba(hex, alpha) {
   const clean = (hex || "#0f766e").replace("#", "");
@@ -650,6 +690,7 @@ function applyThemeColor(hex) {
   root.style.setProperty("--user-mark-border", hex);
   localStorage.setItem(COLOR_KEY, hex);
 }
+
 let stored = null;
 try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
 let daysData = (Array.isArray(stored) && stored.length > 0) ? stored : DEFAULT_DAYS;
@@ -698,7 +739,7 @@ function renderTabs() {
 
   let html = "";
   daysData.forEach((d, idx) => {
-    html += `<button class="day-tab ${idx === activeDayIdx ? "active" : ""}" onclick="selectDay(${idx})">${d.name} <span class="count-pill">${d.words.length}</span></button>`;
+    html += `<button class="day-tab ${idx === activeDayIdx ? "active" : ""}" onclick="selectDay(${idx})">${escapeHtml(d.name)} <span class="count-pill">${d.words.length}</span></button>`;
   });
   html += `<button class="day-tab-add" onclick="createNewDay()">+ Yeni Gün</button>`;
   wrap.innerHTML = html;
@@ -750,7 +791,7 @@ function exportBackupJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "readindex_calisma_yedegi.json";
+  a.download = "ireadex_calisma_yedegi.json";
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -796,8 +837,8 @@ function renderHistoryBar() {
 
   bar.innerHTML = `
     <div class="history-meta">
-      <span class="history-badge">${day.name} • ${dateTxt}${timeTxt ? " " + timeTxt : ""}</span>
-      <span class="history-summary"><strong>${day.words.length}</strong> kelime • ${hasArticle ? "Metin: " + artTitle : artTitle}</span>
+      <span class="history-badge">${escapeHtml(day.name)} • ${escapeHtml(dateTxt)}${timeTxt ? " " + escapeHtml(timeTxt) : ""}</span>
+      <span class="history-summary"><strong>${day.words.length}</strong> kelime • ${hasArticle ? "Metin: " + escapeHtml(artTitle) : escapeHtml(artTitle)}</span>
     </div>
     <div class="history-actions">
       <button class="btn-mini" type="button" onclick="renameActiveDay()">Adlandır</button>
@@ -816,6 +857,14 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function cleanTrMeaning(tr = "") {
+  const parts = String(tr)
+    .split(/[,;/|]+|\s{2,}/)
+    .map(s => s.trim())
+    .filter(Boolean);
+  return [...new Set(parts)].join(", ");
+}
+
 function renderTokensWithLookup(segment, paraIdx, baseOffset, words) {
   const tokenRegex = /([A-Za-z][A-Za-z'-]*)/g;
   let out = "";
@@ -827,9 +876,10 @@ function renderTokensWithLookup(segment, paraIdx, baseOffset, words) {
     const absStart = baseOffset + match.index;
     const absEnd = absStart + wordStr.length;
     const matchedWi = words.findIndex(w => w && w.word && w.word.toLowerCase() === wordStr.toLowerCase());
+    const safeJsWord = escapeHtml(wordStr).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const clickAttr = matchedWi >= 0
       ? `onclick="showTooltip(event, ${matchedWi})"`
-      : `onclick="lookupWordInstant(event, '${escapeHtml(wordStr).replace(/'/g, "\'")}', ${paraIdx}, ${absStart}, ${absEnd})"`;
+      : `onclick="lookupWordInstant(event, '${safeJsWord}', ${paraIdx}, ${absStart}, ${absEnd})"`;
     out += `<span class="reading-word" ${clickAttr}>${escapeHtml(wordStr)}</span>`;
     last = match.index + wordStr.length;
   }
@@ -865,6 +915,7 @@ function renderParagraphWithUserMarks(paraIdx, text, words) {
   out += renderTokensWithLookup(text.slice(cursor), paraIdx, cursor, words);
   return out;
 }
+
 function renderWorkspace() {
   const day = daysData[activeDayIdx];
   document.getElementById("addWordTitle").textContent = `+ ${day.name} İçin Yeni Kelime Ekle`;
@@ -877,20 +928,22 @@ function renderWorkspace() {
   if (day.article && day.article.paragraphs && day.article.paragraphs.length > 0) {
     artHeading.textContent = day.article.title || day.name;
     let meta = "";
-    if (day.article.source) meta += `Kaynak: ${day.article.source}`;
-    if (day.article.url) meta += ` • <a href="${day.article.url}" target="_blank" rel="noopener">Orijinal Sayfa</a>`;
+    if (day.article.source) meta += `Kaynak: ${escapeHtml(day.article.source)}`;
+    if (day.article.url) meta += ` • <a href="${escapeHtml(day.article.url)}" target="_blank" rel="noopener">Orijinal Sayfa</a>`;
     artMeta.innerHTML = meta;
     readingBody.innerHTML = day.article.paragraphs.map((p, pi) => `<p data-para="${pi}">${renderParagraphWithUserMarks(pi, p, day.words)}</p>`).join("");
   } else {
     artHeading.textContent = `${day.name} — Makale`;
-    artMeta.innerHTML = day.topic || "Henüz metin eklenmedi";
-    readingBody.innerHTML = `<div class="empty-state">Bu gün için henüz bir makale eklenmemiş.<br>Aşağıdaki <strong>"${day.name} Makalesini Ekle / Güncelle"</strong> bölümünden kendi makale veya haber metnini yapıştırarak başlayabilirsin.</div>`;
+    artMeta.innerHTML = escapeHtml(day.topic || "Henüz metin eklenmedi");
+    readingBody.innerHTML = `<div class="empty-state">Bu gün için henüz bir makale eklenmemiş.<br>Aşağıdaki <strong>"${escapeHtml(day.name)} Makalesini Ekle / Güncelle"</strong> bölümünden kendi makale veya haber metnini yapıştırarak başlayabilirsin.</div>`;
   }
+
+  setReadingAlign(localStorage.getItem(ALIGN_KEY) || "left", false);
 
   document.getElementById("vocabHeading").textContent = `${day.name} — Kelime Tablosu`;
   const wrap = document.getElementById("vocabTableWrap");
   if (day.words.length === 0) {
-    wrap.innerHTML = `<div class="empty-state">Bu günde henüz kelime yok.<br>Aşağıdaki <strong>"+ ${day.name} İçin Yeni Kelime Ekle"</strong> formundan kelime ekleyebilirsin.</div>`;
+    wrap.innerHTML = `<div class="empty-state">Bu günde henüz kelime yok.<br>Aşağıdaki <strong>"+ ${escapeHtml(day.name)} İçin Yeni Kelime Ekle"</strong> formundan kelime ekleyebilirsin.</div>`;
     renderHistoryBar();
     return;
   }
@@ -900,7 +953,12 @@ function renderWorkspace() {
     const isRev = revealedKeys.has(key);
     return `
       <tr>
-        <td>${renderPronCell(w.word, wi, "word", "Kelime")}<span class="word-pos">${escapeHtml(w.pos || "")}</span></td>
+        <td>
+          <div class="word-cell">
+            ${renderPronCell(w.word, wi, "word", "Kelime")}
+            ${w.pos ? `<span class="word-pos">${escapeHtml(w.pos)}</span>` : ""}
+          </div>
+        </td>
         <td>${renderPronCell(w.syn, wi, "syn", "Eş Anlam")}</td>
         <td>${renderPronCell(w.ant, wi, "ant", "Zıt Anlam")}</td>
         <td>${renderPronCell(w.near, wi, "near", "Yakın Anlam")}</td>
@@ -911,8 +969,8 @@ function renderWorkspace() {
   }).join("");
 
   wrap.innerHTML = `<table><thead><tr><th>Kelime</th><th>Eş Anlam</th><th>Zıt Anlam</th><th>Yakın Anlam</th><th>Türkçe</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
-}
   renderHistoryBar();
+}
 
 let pendingSelection = null;
 
@@ -990,10 +1048,9 @@ const EXTRA_TR_HINTS = {
 async function fetchTurkishTranslation(word) {
   const clean = String(word || "").trim();
   const key = clean.toLowerCase();
-  if (BUILTIN_TR_HINTS[key]) return BUILTIN_TR_HINTS[key];
-  if (EXTRA_TR_HINTS[key]) return EXTRA_TR_HINTS[key];
+  if (BUILTIN_TR_HINTS[key]) return cleanTrMeaning(BUILTIN_TR_HINTS[key]);
+  if (EXTRA_TR_HINTS[key]) return cleanTrMeaning(EXTRA_TR_HINTS[key]);
 
-  // 1) MyMemory open translation API (en -> tr)
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
@@ -1002,14 +1059,13 @@ async function fetchTurkishTranslation(word) {
     clearTimeout(timer);
     if (res.ok) {
       const json = await res.json();
-      const tr = (json?.responseData?.translatedText || "").trim();
+      const tr = cleanTrMeaning(json?.responseData?.translatedText || "");
       if (tr && tr.toLowerCase() !== key && !/mymemory/i.test(tr)) {
         return tr;
       }
     }
   } catch (e) {}
 
-  // 2) LibreTranslate / Lingva fallback if needed
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4500);
@@ -1018,7 +1074,7 @@ async function fetchTurkishTranslation(word) {
     clearTimeout(timer);
     if (res.ok) {
       const json = await res.json();
-      const tr = (json?.translation || "").trim();
+      const tr = cleanTrMeaning(json?.translation || "");
       if (tr && tr.toLowerCase() !== key) return tr;
     }
   } catch (e) {}
@@ -1046,7 +1102,7 @@ async function fetchDictionaryEntry(word) {
   if (!key) return null;
   if (dictionaryCache.has(key)) return dictionaryCache.get(key);
 
-  const hintTr = BUILTIN_TR_HINTS[key] || EXTRA_TR_HINTS[key] || "";
+  const hintTr = cleanTrMeaning(BUILTIN_TR_HINTS[key] || EXTRA_TR_HINTS[key] || "");
   let pos = "";
   const syns = new Set();
   const ants = new Set();
@@ -1076,7 +1132,6 @@ async function fetchDictionaryEntry(word) {
     }
   } catch (e) {}
 
-  // Supplement synonyms/antonyms from Datamuse if empty
   if (syns.size === 0) {
     const dmSyn = await fetchDatamuseRel(key, "rel_syn");
     dmSyn.slice(0, 4).forEach(s => syns.add(s));
@@ -1260,34 +1315,70 @@ function renderPronCell(raw, wordIdx, field, roleLabel) {
   }).join("");
 }
 
-function openPronPopoverForField(e, wordIdx, field, tokenIdx, roleLabel) {
+async function openPronPopoverForField(e, wordIdx, field, tokenIdx, roleLabel) {
   e.stopPropagation();
   const w = daysData[activeDayIdx]?.words?.[wordIdx];
   if (!w) return;
   const rawVal = w[field] || "";
   const tokens = splitPronTokens(rawVal);
-  const chosenText = tokens[tokenIdx] || w.word || "";
-  if (!chosenText) return;
+  const sourceWord = (tokens[tokenIdx] || w.word || "").trim();
+  if (!sourceWord) return;
 
   document.querySelectorAll(".pron-token.active-token").forEach(el => el.classList.remove("active-token"));
   if (e.currentTarget) e.currentTarget.classList.add("active-token");
 
-  currentTooltipWord = chosenText;
+  currentTooltipWord = sourceWord;
   updateVoiceButtons();
 
   const tt = document.getElementById("wordTooltip");
+  const addBtn = document.getElementById("ttAddToTableBtn");
+  if (addBtn) addBtn.style.display = "inline-flex";
+
+  const isSourceSelf = field === "word" && sourceWord.toLowerCase() === (w.word || "").toLowerCase();
+  const ownTr = isSourceSelf ? cleanTrMeaning(w.tr || "") : "";
+
   document.getElementById("ttRole").textContent = roleLabel || "Telaffuz";
-  document.getElementById("ttWord").textContent = chosenText;
-  document.getElementById("ttTr").textContent = field === "word" ? `TR: ${w.tr || ""}` : `Kaynak: ${w.word || ""}${w.tr ? " (" + w.tr + ")" : ""}`;
-  document.getElementById("ttSyn").innerHTML = w.syn ? `<strong>Eş:</strong> ${escapeHtml(w.syn)}` : "";
-  document.getElementById("ttAnt").innerHTML = w.ant ? `<strong>Zıt:</strong> ${escapeHtml(w.ant)}` : "";
-  document.getElementById("ttNear").innerHTML = w.near ? `<strong>Yakın:</strong> ${escapeHtml(w.near)}` : "";
+  document.getElementById("ttWord").textContent = isSourceSelf ? `${sourceWord} ${w.pos || ""}`.trim() : sourceWord;
+  document.getElementById("ttTr").textContent = ownTr ? `TR: ${ownTr}` : `Kaynak: ${sourceWord} (yükleniyor...)`;
+  document.getElementById("ttSyn").innerHTML = isSourceSelf && w.syn ? `<strong>Eş:</strong> ${escapeHtml(w.syn)}` : "";
+  document.getElementById("ttAnt").innerHTML = isSourceSelf && w.ant ? `<strong>Zıt:</strong> ${escapeHtml(w.ant)}` : "";
+  document.getElementById("ttNear").innerHTML = isSourceSelf && w.near ? `<strong>Yakın:</strong> ${escapeHtml(w.near)}` : "";
+
+  currentLookupDraft = isSourceSelf
+    ? { word: w.word, pos: w.pos || "", syn: w.syn || "", ant: w.ant || "", near: w.near || "", tr: w.tr || "" }
+    : { word: sourceWord, pos: "", syn: "", ant: "", near: "", tr: "" };
 
   tt.style.display = "block";
   const x = Math.min(e.clientX + 12, window.innerWidth - 330);
-  const y = Math.min(e.clientY + 14, window.innerHeight - 175);
+  const y = Math.min(e.clientY + 14, window.innerHeight - 190);
   tt.style.left = Math.max(10, x) + "px";
   tt.style.top = Math.max(10, y) + "px";
+
+  const info = await fetchDictionaryEntry(sourceWord);
+  if (currentTooltipWord.toLowerCase() !== sourceWord.toLowerCase()) return;
+
+  const resolvedTr = ownTr || cleanTrMeaning(info?.tr || "");
+  const resolvedPos = isSourceSelf ? (w.pos || info?.pos || "") : (info?.pos || "");
+  const resolvedSyn = isSourceSelf ? (w.syn || info?.syn || "") : (info?.syn || "");
+  const resolvedAnt = isSourceSelf ? (w.ant || info?.ant || "") : (info?.ant || "");
+  const resolvedNear = isSourceSelf ? (w.near || info?.near || "") : (info?.near || "");
+
+  currentLookupDraft = {
+    word: sourceWord,
+    pos: resolvedPos,
+    syn: resolvedSyn,
+    ant: resolvedAnt,
+    near: resolvedNear,
+    tr: resolvedTr || sourceWord
+  };
+
+  document.getElementById("ttWord").textContent = `${sourceWord} ${resolvedPos}`.trim();
+  document.getElementById("ttTr").textContent = resolvedTr
+    ? (isSourceSelf ? `TR: ${resolvedTr}` : `Kaynak: ${sourceWord} (${resolvedTr})`)
+    : `Kaynak: ${sourceWord}`;
+  document.getElementById("ttSyn").innerHTML = resolvedSyn ? `<strong>Eş:</strong> ${escapeHtml(resolvedSyn)}` : "";
+  document.getElementById("ttAnt").innerHTML = resolvedAnt ? `<strong>Zıt:</strong> ${escapeHtml(resolvedAnt)}` : "";
+  document.getElementById("ttNear").innerHTML = resolvedNear ? `<strong>Yakın:</strong> ${escapeHtml(resolvedNear)}` : "";
 }
 
 async function showTooltip(e, wordIdx) {
@@ -1298,10 +1389,11 @@ async function showTooltip(e, wordIdx) {
   currentTooltipWord = w.word || "";
   updateVoiceButtons();
   const tt = document.getElementById("wordTooltip");
-  const addBtn = document.getElementById("ttAddToTableBtn"); if (addBtn) addBtn.style.display = "none";
+  const addBtn = document.getElementById("ttAddToTableBtn");
+  if (addBtn) addBtn.style.display = "none";
   document.getElementById("ttRole").textContent = "İşaretli Kelime";
-  document.getElementById("ttWord").textContent = `${w.word} ${w.pos || ""}`;
-  document.getElementById("ttTr").textContent = `TR: ${w.tr || "-"}`;
+  document.getElementById("ttWord").textContent = `${w.word} ${w.pos || ""}`.trim();
+  document.getElementById("ttTr").textContent = `TR: ${cleanTrMeaning(w.tr || "-") || "-"}`;
   document.getElementById("ttSyn").innerHTML = `<strong>Eş:</strong> ${escapeHtml(w.syn || "-")}`;
   document.getElementById("ttAnt").innerHTML = `<strong>Zıt:</strong> ${escapeHtml(w.ant || "-")}`;
   document.getElementById("ttNear").innerHTML = w.near ? `<strong>Yakın:</strong> ${escapeHtml(w.near)}` : "";
@@ -1317,7 +1409,7 @@ async function showTooltip(e, wordIdx) {
     const info = await fetchDictionaryEntry(w.word);
     if (!info) return;
     let changed = false;
-    if (needsTr && info.tr && info.tr !== w.word) { w.tr = info.tr; changed = true; }
+    if (needsTr && info.tr && info.tr !== w.word) { w.tr = cleanTrMeaning(info.tr); changed = true; }
     if (!w.syn && info.syn) { w.syn = info.syn; changed = true; }
     if (!w.ant && info.ant) { w.ant = info.ant; changed = true; }
     if (!w.pos && info.pos) { w.pos = info.pos; changed = true; }
@@ -1327,8 +1419,8 @@ async function showTooltip(e, wordIdx) {
       renderWorkspace();
     }
     if (currentTooltipWord.toLowerCase() === w.word.toLowerCase()) {
-      document.getElementById("ttWord").textContent = `${w.word} ${w.pos || ""}`;
-      document.getElementById("ttTr").textContent = `TR: ${w.tr || "-"}`;
+      document.getElementById("ttWord").textContent = `${w.word} ${w.pos || ""}`.trim();
+      document.getElementById("ttTr").textContent = `TR: ${cleanTrMeaning(w.tr || "-") || "-"}`;
       document.getElementById("ttSyn").innerHTML = `<strong>Eş:</strong> ${escapeHtml(w.syn || "-")}`;
       document.getElementById("ttAnt").innerHTML = `<strong>Zıt:</strong> ${escapeHtml(w.ant || "-")}`;
       document.getElementById("ttNear").innerHTML = w.near ? `<strong>Yakın:</strong> ${escapeHtml(w.near)}` : "";
@@ -1357,7 +1449,7 @@ function addWord() {
   const syn = document.getElementById("newSyn").value.trim();
   const ant = document.getElementById("newAnt").value.trim();
   const near = document.getElementById("newNear").value.trim();
-  const tr = document.getElementById("newTr").value.trim();
+  const tr = cleanTrMeaning(document.getElementById("newTr").value.trim());
   if (!word || !tr) { alert("Lütfen en azından 'Hedef Kelime' ve 'Türkçe Karşılığı' alanlarını doldurun."); return; }
   daysData[activeDayIdx].words.push({ word, pos, syn, ant, near, tr });
   saveData(); renderTabs(); renderWorkspace();
@@ -1506,6 +1598,7 @@ const pickerEl = document.getElementById("accentColorPicker");
 if (pickerEl) pickerEl.value = savedColor;
 applyThemeColor(savedColor);
 updateVoiceButtons();
+setReadingAlign(localStorage.getItem(ALIGN_KEY) || "left", false);
 renderTabs();
 renderWorkspace();
 </script>
